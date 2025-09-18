@@ -1,0 +1,100 @@
+import { SalaryReport, Employee, DayData } from '@/types/salary';
+
+export class SalaryService {
+  private static salaryData: SalaryReport | null = null;
+
+  static async loadSalaryData(): Promise<SalaryReport> {
+    if (this.salaryData) {
+      return this.salaryData;
+    }
+
+    try {
+      const response = await fetch('/data/salary_report.json');
+      if (!response.ok) {
+        throw new Error('Failed to load salary report');
+      }
+      
+      this.salaryData = await response.json() as SalaryReport;
+      return this.salaryData;
+    } catch (error) {
+      throw new Error('Error loading salary data: ' + (error as Error).message);
+    }
+  }
+
+  static async getEmployees(): Promise<Employee[]> {
+    const data = await this.loadSalaryData();
+    return data.employees;
+  }
+
+  static async getEmployeeById(employeeId: number): Promise<Employee | null> {
+    const employees = await this.getEmployees();
+    return employees.find(emp => emp.employee_id === employeeId) || null;
+  }
+
+  static async getEmployeeShifts(employeeId: number): Promise<DayData[]> {
+    const employee = await this.getEmployeeById(employeeId);
+    if (!employee) return [];
+
+    const shifts: DayData[] = [];
+    Object.values(employee.weeks).forEach(week => {
+      shifts.push(...week.days);
+    });
+
+    return shifts.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  }
+
+  static calculateTotalSalary(shifts: DayData[], type: 'planning' | 'pointage' = 'pointage'): {
+    beforeCharge: number;
+    afterCharge: number;
+    totalHours: number;
+  } {
+    let beforeCharge = 0;
+    let afterCharge = 0;
+    let totalMinutes = 0;
+
+    shifts.forEach(shift => {
+      if (type === 'planning') {
+        beforeCharge += shift.planning_salary_breakdown.salaire_avant_charge;
+        afterCharge += shift.planning_salary_breakdown.salaire_apres_charge;
+      } else {
+        beforeCharge += shift.pointage_salary_breakdown.salaire_avant_charge;
+        afterCharge += shift.pointage_salary_breakdown.salaire_apres_charge;
+      }
+      totalMinutes += shift.hours.tracked_minutes;
+    });
+
+    return {
+      beforeCharge,
+      afterCharge,
+      totalHours: totalMinutes / 60,
+    };
+  }
+
+  static formatCurrency(amount: number): string {
+    return new Intl.NumberFormat('fr-FR', {
+      style: 'currency',
+      currency: 'EUR',
+    }).format(amount);
+  }
+
+  static formatHours(minutes: number): string {
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return `${hours}h${mins.toString().padStart(2, '0')}`;
+  }
+
+  static async getReportInfo() {
+    const data = await this.loadSalaryData();
+    return data.report_info;
+  }
+
+  static async searchEmployees(query: string): Promise<Employee[]> {
+    const employees = await this.getEmployees();
+    const lowerQuery = query.toLowerCase();
+    
+    return employees.filter(emp => 
+      emp.employee_name.toLowerCase().includes(lowerQuery) ||
+      emp.employee_id.toString().includes(query)
+    );
+  }
+}

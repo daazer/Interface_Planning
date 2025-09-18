@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  ub-masse-salariale:
+    build: .
+    ports:
+      - "9099:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_TELEMETRY_DISABLED=1
+    restart: unless-stopped
+    container_name: ub_masse_salariale_interface
+    volumes:
+      # Mount the data folder to allow easy JSON file updates
+      - ./public/data:/app/public/data:ro
+    networks:
+      - ub-network
+
+networks:
+  ub-network:
+    driver: bridge
