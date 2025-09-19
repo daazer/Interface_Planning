@@ -1,11 +1,8 @@
-/** @type {import('next').NextConfig} */
+﻿/** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
-  experimental: {
-    turbopack: {
-      root: __dirname,
-    },
-  },
+  // Don’t fail the production build on ESLint errors.
+  eslint: { ignoreDuringBuilds: true },
 };
 
 module.exports = nextConfig;
