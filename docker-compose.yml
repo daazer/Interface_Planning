@@ -1,21 +1,13 @@
-version: '3.8'
-
+version: "3.8"
 services:
-  ub-masse-salariale:
-    build: .
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nextapp
+    env_file:
+      - /srv/nextapp/.env.production
+    # Host:Container → expose on host 9099, app listens on 3000
     ports:
       - "9099:3000"
-    environment:
-      - NODE_ENV=production
-      - NEXT_TELEMETRY_DISABLED=1
     restart: unless-stopped
-    container_name: ub_masse_salariale_interface
-    volumes:
-      # Mount the data folder to allow easy JSON file updates
-      - ./public/data:/app/public/data:ro
-    networks:
-      - ub-network
-
-networks:
-  ub-network:
-    driver: bridge
