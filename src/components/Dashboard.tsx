@@ -20,7 +20,7 @@ export default function Dashboard() {
   const [selectedLocationEmployees, setSelectedLocationEmployees] = useState<Employee[]>([]);
   const [selectedDateRange, setSelectedDateRange] = useState<{ start: string; end: string } | null>(null);
   const [selectedDateEmployees, setSelectedDateEmployees] = useState<Employee[]>([]);
-  const [shifts, setShifts] = useState<(DayData | (DayData & { employee_id: number; employee_name: string }))[]>([]);
+  const [shifts, setShifts] = useState<(DayData & { employee_id: number; employee_name: string })[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 

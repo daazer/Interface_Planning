@@ -113,7 +113,7 @@ export default function DateRangeTable({ shifts, employees, startDate, endDate }
   const getGroupedData = () => {
     if (groupBy === 'none') return null;
 
-    const groups = new Map();
+    const groups = new Map<string, (DayData & { employee_id: number; employee_name: string })[]>();
     
     sortedShifts.forEach(shift => {
       let groupKey = '';
@@ -132,7 +132,7 @@ export default function DateRangeTable({ shifts, employees, startDate, endDate }
       if (!groups.has(groupKey)) {
         groups.set(groupKey, []);
       }
-      groups.get(groupKey).push(shift);
+      groups.get(groupKey)!.push(shift);
     });
 
     return Array.from(groups.entries()).map(([key, shifts]) => ({

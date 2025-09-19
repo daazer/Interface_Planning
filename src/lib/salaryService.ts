@@ -31,13 +31,19 @@ export class SalaryService {
     return employees.find(emp => emp.employee_id === employeeId) || null;
   }
 
-  static async getEmployeeShifts(employeeId: number): Promise<DayData[]> {
+  static async getEmployeeShifts(employeeId: number): Promise<(DayData & { employee_id: number; employee_name: string })[]> {
     const employee = await this.getEmployeeById(employeeId);
     if (!employee) return [];
 
-    const shifts: DayData[] = [];
+    const shifts: (DayData & { employee_id: number; employee_name: string })[] = [];
     Object.values(employee.weeks).forEach(week => {
-      shifts.push(...week.days);
+      week.days.forEach(day => {
+        shifts.push({
+          ...day,
+          employee_id: employee.employee_id,
+          employee_name: employee.employee_name
+        });
+      });
     });
 
     return shifts.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());

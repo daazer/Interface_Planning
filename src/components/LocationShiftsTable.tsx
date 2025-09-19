@@ -17,7 +17,7 @@ export default function LocationShiftsTable({ shifts, employees, locationName }:
 
   // Group shifts by date or employee
   const getGroupedData = () => {
-    const groups = new Map();
+    const groups = new Map<string, (DayData & { employee_id: number; employee_name: string })[]>();
     
     shifts.forEach(shift => {
       let groupKey = '';
@@ -31,7 +31,7 @@ export default function LocationShiftsTable({ shifts, employees, locationName }:
       if (!groups.has(groupKey)) {
         groups.set(groupKey, []);
       }
-      groups.get(groupKey).push(shift);
+      groups.get(groupKey)!.push(shift);
     });
 
     return Array.from(groups.entries()).map(([key, shifts]) => ({
