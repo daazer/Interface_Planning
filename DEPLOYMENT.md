@@ -1,6 +1,12 @@
 # Deployment Guide
 
-## Server Deployment with Docker
+## 🚀 Automatic Deployment (Recommended)
+
+For automatic deployment with GitHub Actions, see **[CICD_SETUP.md](CICD_SETUP.md)**.
+
+This will automatically deploy your application every time you push to the main branch.
+
+## 📋 Manual Deployment with Docker
 
 ### Prerequisites
 - Docker and Docker Compose installed on your server
