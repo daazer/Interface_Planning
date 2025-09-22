@@ -14,7 +14,8 @@ export default function FilterTabs({ activeFilter, onFilterChange }: FilterTabsP
   return (
     <div className="bg-white rounded-lg shadow mb-6 overflow-hidden">
       <div className="border-b border-gray-200">
-        <nav className="-mb-px flex space-x-8 px-6" aria-label="Tabs">
+        {/* Desktop Navigation - Single Row */}
+        <nav className="-mb-px hidden md:flex space-x-8 px-6" aria-label="Tabs">
           <button
             onClick={() => onFilterChange('employee')}
             className={`${
@@ -60,6 +61,59 @@ export default function FilterTabs({ activeFilter, onFilterChange }: FilterTabsP
             <span>Anomalies</span>
           </button>
         </nav>
+
+        {/* Mobile Navigation - Two Rows */}
+        <div className="md:hidden px-4 py-3">
+          <div className="grid grid-cols-2 gap-2">
+            {/* First Row */}
+            <button
+              onClick={() => onFilterChange('employee')}
+              className={`${
+                activeFilter === 'employee'
+                  ? 'bg-indigo-100 text-indigo-700 border-indigo-300'
+                  : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+              } border rounded-lg py-3 px-3 font-medium text-sm flex items-center justify-center space-x-2 transition-all duration-200 touch-manipulation`}
+            >
+              <Users className="h-4 w-4" />
+              <span>Employee</span>
+            </button>
+            <button
+              onClick={() => onFilterChange('location')}
+              className={`${
+                activeFilter === 'location'
+                  ? 'bg-indigo-100 text-indigo-700 border-indigo-300'
+                  : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+              } border rounded-lg py-3 px-3 font-medium text-sm flex items-center justify-center space-x-2 transition-all duration-200 touch-manipulation`}
+            >
+              <MapPin className="h-4 w-4" />
+              <span>Location</span>
+            </button>
+            
+            {/* Second Row */}
+            <button
+              onClick={() => onFilterChange('date')}
+              className={`${
+                activeFilter === 'date'
+                  ? 'bg-indigo-100 text-indigo-700 border-indigo-300'
+                  : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+              } border rounded-lg py-3 px-3 font-medium text-sm flex items-center justify-center space-x-2 transition-all duration-200 touch-manipulation`}
+            >
+              <Calendar className="h-4 w-4" />
+              <span className="truncate">Date Range</span>
+            </button>
+            <button
+              onClick={() => onFilterChange('anomalies')}
+              className={`${
+                activeFilter === 'anomalies'
+                  ? 'bg-indigo-100 text-indigo-700 border-indigo-300'
+                  : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+              } border rounded-lg py-3 px-3 font-medium text-sm flex items-center justify-center space-x-2 transition-all duration-200 touch-manipulation`}
+            >
+              <AlertTriangle className="h-4 w-4" />
+              <span>Anomalies</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
