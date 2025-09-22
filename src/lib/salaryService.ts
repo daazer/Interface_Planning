@@ -103,4 +103,58 @@ export class SalaryService {
       emp.employee_id.toString().includes(query)
     );
   }
+
+  static async getAnomalies(): Promise<{
+    underTracked: (DayData & { employee_id: number; employee_name: string })[];
+    overTracked: (DayData & { employee_id: number; employee_name: string })[];
+  }> {
+    const employees = await this.getEmployees();
+    const underTracked: (DayData & { employee_id: number; employee_name: string })[] = [];
+    const overTracked: (DayData & { employee_id: number; employee_name: string })[] = [];
+    
+    // Get today's date at midnight for comparison
+    const today = new Date();
+    today.setHours(23, 59, 59, 999); // End of today
+
+    employees.forEach(employee => {
+      Object.values(employee.weeks).forEach(week => {
+        week.days.forEach(day => {
+          const dayDate = new Date(day.date);
+          
+          // Skip future dates
+          if (dayDate > today) {
+            return;
+          }
+          
+          const trackedMinutes = day.hours.tracked_minutes;
+          const expectedMinutes = day.hours.expected_with_pause_minutes;
+          
+          // Skip days with no tracked or expected hours
+          if (trackedMinutes === 0 && expectedMinutes === 0) {
+            return;
+          }
+
+          const dayWithEmployee = {
+            ...day,
+            employee_id: employee.employee_id,
+            employee_name: employee.employee_name
+          };
+
+          if (trackedMinutes < expectedMinutes) {
+            underTracked.push(dayWithEmployee);
+          } else if (trackedMinutes > expectedMinutes) {
+            overTracked.push(dayWithEmployee);
+          }
+        });
+      });
+    });
+
+    // Sort by date in reverse chronological order (most recent first)
+    const sortByDateDesc = (a: DayData, b: DayData) => new Date(b.date).getTime() - new Date(a.date).getTime();
+    
+    return {
+      underTracked: underTracked.sort(sortByDateDesc),
+      overTracked: overTracked.sort(sortByDateDesc)
+    };
+  }
 }

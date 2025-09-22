@@ -9,6 +9,7 @@ import DateFilter from './DateFilter';
 import ShiftsTable from './ShiftsTable';
 import LocationShiftsTable from './LocationShiftsTable';
 import DateRangeTable from './DateRangeTable';
+import AnomaliesView from './AnomaliesView';
 import FilterTabs, { FilterType } from './FilterTabs';
 import Layout from './Layout';
 import { AlertCircle, Loader } from 'lucide-react';
@@ -93,6 +94,11 @@ export default function Dashboard() {
             onDateRangeSelect={handleDateRangeSelect}
             selectedDateRange={selectedDateRange}
           />
+        )}
+
+        {/* Anomalies View */}
+        {activeFilter === 'anomalies' && (
+          <AnomaliesView />
         )}
 
         {/* Error Display */}
@@ -186,7 +192,7 @@ export default function Dashboard() {
         )}
 
         {/* Welcome Message */}
-        {!selectedEmployee && !selectedLocation && !selectedDateRange && (
+        {!selectedEmployee && !selectedLocation && !selectedDateRange && activeFilter !== 'anomalies' && (
           <div className="bg-white rounded-lg shadow p-8 text-center">
             <div className="text-gray-500">
               <h3 className="text-lg font-medium text-gray-900 mb-2">
